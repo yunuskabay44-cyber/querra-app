@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Querra</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#0C0B08; --bg2:#181614; --bg3:#201E19;
+  --card:rgba(255,255,255,.06); --card2:rgba(255,255,255,.04);
+  --ink:#F5F0E8; --ink2:#A09080; --ink3:#5C5448;
+  --sep:rgba(255,255,255,.08); --sep2:rgba(255,255,255,.05);
+  --g1:#A07828; --g2:#E8C875; --gd:#C8A24B;
+  --r10:10px; --r14:14px; --r20:20px; --r24:24px;
+}
+body{
+  font-family:'Inter',sans-serif;
+  background:#141210;
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;padding:16px;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* PHONE */
+.phone{width:390px;height:844px;max-width:96vw;max-height:92vh;background:var(--bg);border-radius:52px;position:relative;overflow:hidden;box-shadow:0 0 0 10px #080705,0 0 0 12px #181410,0 50px 100px rgba(0,0,0,.95);}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:116px;height:28px;background:#060504;border-radius:0 0 14px 14px;z-index:60;}
+.statusbar{position:absolute;top:0;left:0;right:0;height:50px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 7px;font-size:11.5px;font-weight:500;color:var(--ink2);z-index:55;pointer-events:none;}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;}
+.screen.active{display:flex;animation:fi .38s ease both;}
+@keyframes fi{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:100px;}
+.scroll::-webkit-scrollbar{display:none;}
+
+/* TYPOGRAPHY — Apple hierarchy */
+.t-largeTitle{font-size:30px;font-weight:700;letter-spacing:-.5px;color:var(--ink);}
+.t-title1{font-size:24px;font-weight:700;letter-spacing:-.3px;color:var(--ink);}
+.t-title2{font-size:20px;font-weight:600;letter-spacing:-.2px;color:var(--ink);}
+.t-headline{font-size:15px;font-weight:600;color:var(--ink);}
+.t-body{font-size:15px;font-weight:400;color:var(--ink);}
+.t-callout{font-size:14px;font-weight:400;color:var(--ink2);}
+.t-footnote{font-size:12px;font-weight:400;color:var(--ink2);}
+.t-caption{font-size:11px;font-weight:400;color:var(--ink3);}
+.t-section{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);}
+.wm{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:22px;letter-spacing:.42em;padding-left:.42em;text-transform:uppercase;background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+/* GOLD GRADIENT */
+.gold-text{background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+/* BUTTONS */
+.btn{font-family:'Inter',sans-serif;font-size:15px;font-weight:600;letter-spacing:-.1px;padding:15px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#080705;cursor:pointer;width:100%;transition:.18s;}
+.btn:active{opacity:.82;transform:scale(.98);}
+.btn-ghost{font-family:'Inter',sans-serif;font-size:15px;font-weight:500;letter-spacing:-.1px;padding:14px;border:1px solid var(--sep);border-radius:14px;background:var(--card);color:var(--ink2);cursor:pointer;width:100%;transition:.18s;}
+.btn-ghost:active{opacity:.75;}
+.btn-google{font-family:'Inter',sans-serif;font-size:15px;font-weight:500;letter-spacing:-.1px;padding:14px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.07);color:var(--ink);cursor:pointer;width:100%;transition:.18s;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;}
+.btn-google:active{background:rgba(255,255,255,.12);}
+.btn-apple{font-family:'Inter',sans-serif;font-size:15px;font-weight:500;letter-spacing:-.1px;padding:14px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.07);color:var(--ink);cursor:pointer;width:100%;transition:.18s;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;}
+.btn-apple:active{background:rgba(255,255,255,.12);}
+.btn-pill{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;padding:10px 20px;border:none;border-radius:50px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#080705;cursor:pointer;transition:.18s;}
+
+/* CARD */
+.card{background:var(--card);border-radius:var(--r14);border:1px solid var(--sep);}
+.card2{background:var(--card2);border-radius:var(--r14);border:1px solid var(--sep2);}
+
+/* TOPBAR */
+.topbar{padding:54px 20px 12px;display:flex;align-items:center;justify-content:space-between;}
+.ic{width:22px;height:22px;color:var(--ink2);cursor:pointer;}
+
+/* ============ LOGIN ============ */
+#login{background:var(--bg);}
+.lglow{position:absolute;left:50%;top:33%;transform:translate(-50%,-50%);width:300px;height:300px;background:radial-gradient(circle,rgba(160,120,40,.15),transparent 65%);pointer-events:none;}
+.lbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 28px 28px;position:relative;z-index:2;}
+.lQ{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:108px;line-height:.92;background:linear-gradient(145deg,var(--g1),var(--g2),var(--g1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.lname{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:30px;letter-spacing:.36em;padding-left:.36em;text-transform:uppercase;background:linear-gradient(145deg,var(--g1),var(--g2),var(--g1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:48px;}
+.ltag{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;font-weight:300;letter-spacing:.01em;color:var(--ink2);margin-bottom:32px;text-align:center;line-height:1.4;}
+.lfields{width:100%;margin-bottom:24px;display:flex;flex-direction:column;gap:12px;}
+.lfield{width:100%;background:var(--card);border:1px solid var(--sep);border-radius:var(--r14);padding:14px 16px;font-size:15px;font-family:'Inter',sans-serif;font-weight:400;color:var(--ink);outline:none;transition:.2s;}
+.lfield::placeholder{color:var(--ink3);}
+.lfield:focus{border-color:rgba(200,162,75,.5);background:rgba(200,162,75,.06);}
+.llinks{margin-top:20px;display:flex;flex-direction:column;align-items:center;gap:12px;}
+.llinks a{font-size:13px;font-weight:400;color:var(--ink2);cursor:pointer;}
+.llinks a b{color:var(--gd);font-weight:600;}
+.csp{position:absolute;bottom:28px;right:24px;color:rgba(200,162,75,.45);}
+.csp svg{width:18px;height:18px;}
+
+/* ============ FEED ============ */
+#feed-screen{background:var(--bg);}
+.feed-inner{padding:0;display:flex;flex-direction:column;gap:0;}
+
+/* POST CARD — Apple card style */
+.post{background:transparent;border:none;border-radius:0;border-bottom:1px solid var(--sep2);}
+.phead{display:flex;align-items:center;padding:12px 16px;gap:10px;}
+.ava{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#2C2416,#1A1610);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--gd);flex:none;border:1px solid var(--sep);}
+.un{font-size:13px;font-weight:600;color:var(--ink);}
+.agoT{font-size:11px;font-weight:400;color:var(--ink3);margin-top:1px;}
+.fbt{margin-left:auto;font-size:12px;font-weight:600;border:1px solid rgba(200,162,75,.35);padding:6px 14px;background:transparent;cursor:pointer;color:var(--gd);border-radius:50px;font-family:'Inter',sans-serif;transition:.18s;flex:none;}
+.fbt.on{background:linear-gradient(135deg,var(--g1),var(--g2));color:#080705;border-color:transparent;}
+.lc{position:relative;width:100%;overflow:hidden;cursor:pointer;}
+.pbot{padding:10px 16px 14px;display:flex;align-items:center;gap:12px;}
+.pcap{flex:1;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:var(--ink2);font-weight:300;line-height:1.4;}
+.acts{display:flex;align-items:center;gap:14px;}
+.act{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--ink2);cursor:pointer;}
+.act svg{width:17px;height:17px;}
+.act.liked svg{fill:#c0392b;stroke:#c0392b;}
+.shp{font-size:12px;font-weight:600;color:var(--gd);cursor:pointer;border-bottom:1px solid rgba(200,162,75,.3);padding-bottom:1px;}
+
+/* ============ STUDIO ============ */
+#studio-screen{background:var(--bg);overflow:hidden;}
+.s-head{padding:54px 20px 10px;display:flex;align-items:center;justify-content:space-between;flex:none;}
+.s-clr{font-size:15px;font-weight:500;color:var(--gd);background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;}
+.stage{position:relative;flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;
+  background:radial-gradient(ellipse 80% 55% at 50% 110%,rgba(140,100,30,.22),transparent 52%),linear-gradient(to top,#181608,#0C0B08);}
+.stage .shw{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:110px;height:12px;background:radial-gradient(ellipse,rgba(140,100,30,.26),transparent 70%);pointer-events:none;}
+.stage svg.fig{position:relative;height:95%;max-height:100%;display:block;}
+.fflag{position:absolute;top:12px;left:12px;font-size:11px;font-weight:500;color:var(--ink2);display:flex;align-items:center;gap:6px;background:rgba(10,9,7,.75);padding:6px 12px;border-radius:50px;border:1px solid var(--sep);backdrop-filter:blur(8px);}
+.fflag .dot{width:5px;height:5px;border-radius:50%;background:var(--gd);flex:none;}
+.aib{position:absolute;top:11px;right:12px;font-size:11px;font-weight:500;color:var(--gd);background:rgba(10,9,7,.75);padding:6px 12px;display:flex;gap:5px;align-items:center;border-radius:50px;border:1px solid rgba(200,162,75,.25);backdrop-filter:blur(8px);}
+
+/* BOTTOM SHEET */
+.bsheet{
+  position:absolute;bottom:88px;left:0;right:0;height:600px;
+  background:rgba(20,18,14,.96);backdrop-filter:blur(24px);
+  border-radius:24px 24px 0 0;
+  border-top:1px solid var(--sep);
+  transform:translateY(430px);
+  transition:transform .34s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;will-change:transform;z-index:10;
+}
+.bhandle{padding:14px 0 10px;cursor:grab;display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;user-select:none;min-height:56px;}
+.bhandle:active{cursor:grabbing;}
+.bbar{width:36px;height:4px;background:rgba(255,255,255,.18);border-radius:2px;}
+.bsheet-label{font-size:15px;font-weight:600;color:var(--ink);letter-spacing:-.1px;}
+
+/* CATEGORY CHIPS — Apple segment style */
+.bcats{display:flex;gap:6px;padding:0 16px 12px;overflow-x:auto;flex:none;}
+.bcats::-webkit-scrollbar{display:none;}
+.cat{flex:none;font-size:13px;font-weight:500;letter-spacing:-.1px;padding:8px 16px;border:1px solid var(--sep);color:var(--ink2);cursor:pointer;border-radius:50px;background:var(--card);transition:.18s;font-family:'Inter',sans-serif;}
+.cat.on{background:rgba(200,162,75,.15);color:var(--gd);border-color:rgba(200,162,75,.45);font-weight:600;}
+
+/* PRODUCT GRID — 3 cols, Apple card style */
+.prods{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:0 16px 16px;}
+.prods::-webkit-scrollbar{display:none;}
+.ritem{cursor:pointer;}
+.rthumb{width:100%;height:88px;background:var(--card);border-radius:16px;display:flex;align-items:center;justify-content:center;position:relative;transition:.18s;border:1px solid var(--sep);}
+.ritem.on .rthumb{border-color:rgba(200,162,75,.55);background:rgba(200,162,75,.08);box-shadow:0 0 20px rgba(200,162,75,.12);}
+.ritem.on .rthumb:after{content:"✓";position:absolute;top:7px;right:9px;font-size:11px;font-weight:700;color:var(--gd);}
+.rbrand{font-size:11px;font-weight:600;letter-spacing:-.1px;margin-top:7px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rname{font-size:10px;font-weight:400;color:var(--ink2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rprice{font-size:10px;font-weight:600;color:var(--gd);margin-top:3px;}
+.sfoot{display:flex;gap:8px;padding:10px 16px 14px;flex:none;border-top:1px solid var(--sep);}
+.sfoot .btn{flex:1;padding:14px;font-size:14px;}
+.sfoot .btn-ghost{flex:1;padding:14px;font-size:14px;}
+
+/* ============ SAVED ============ */
+#saved-screen{background:var(--bg);}
+.saved-list{padding:8px 16px 0;display:flex;flex-direction:column;gap:12px;}
+.sc{border-radius:var(--r20);overflow:hidden;position:relative;cursor:pointer;border:1px solid var(--sep);}
+.scap{position:absolute;bottom:0;left:0;right:0;padding:12px 16px;background:linear-gradient(to top,rgba(10,9,7,.95),transparent);font-size:13px;font-weight:500;color:var(--ink2);}
+.empty-s{padding:100px 32px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.empty-s .ei{font-size:44px;opacity:.3;}
+.empty-s .em-t{font-size:17px;font-weight:600;color:var(--ink);}
+.empty-s .em-s{font-size:14px;font-weight:400;color:var(--ink2);line-height:1.5;}
+
+/* ============ CART ============ */
+#cart-screen{background:var(--bg);}
+.cart-section{padding:8px 16px 0;}
+.cart-card{background:var(--card);border-radius:var(--r20);border:1px solid var(--sep);overflow:hidden;}
+.cart-item{display:flex;align-items:center;gap:14px;padding:14px 16px;}
+.cart-item+.cart-item{border-top:1px solid var(--sep2);}
+.ci-swatch{width:52px;height:60px;border-radius:var(--r10);flex:none;box-shadow:0 4px 14px rgba(0,0,0,.5);}
+.ci-info{flex:1;min-width:0;}
+.ci-brand{font-size:14px;font-weight:600;color:var(--ink);}
+.ci-name{font-size:12px;font-weight:400;color:var(--ink2);margin-top:2px;}
+.ci-price{font-size:13px;font-weight:600;color:var(--gd);margin-top:5px;}
+.ci-del{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;flex:none;}
+.ci-del svg{width:12px;height:12px;color:var(--ink2);}
+.cart-total-card{background:var(--card);border-radius:var(--r14);border:1px solid var(--sep);padding:16px;margin-top:12px;}
+.cart-total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.ct-lbl{font-size:14px;font-weight:500;color:var(--ink2);}
+.ct-val{font-size:24px;font-weight:700;letter-spacing:-.3px;color:var(--ink);}
+.empty-cart{padding:80px 32px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.empty-cart .ei{font-size:44px;opacity:.3;}
+.empty-cart .em-t{font-size:17px;font-weight:600;color:var(--ink);}
+.empty-cart .em-s{font-size:14px;font-weight:400;color:var(--ink2);line-height:1.5;}
+
+/* ============ PROFILE ============ */
+#profile-screen{background:var(--bg);}
+.prof{padding:6px 16px 0;}
+.ptop{display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 0 20px;}
+.pava{width:80px;height:80px;border-radius:50%;border:1px solid var(--sep);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--gd);background:var(--card);box-shadow:0 0 32px rgba(140,100,30,.15);margin-bottom:14px;}
+.pname{font-size:22px;font-weight:700;letter-spacing:-.3px;color:var(--ink);}
+.phan{font-size:13px;font-weight:400;color:var(--ink3);margin-top:3px;}
+
+/* STATS — iOS segment */
+.stats-card{background:var(--card);border-radius:var(--r14);border:1px solid var(--sep);display:flex;margin:16px 0;}
+.stat{flex:1;text-align:center;padding:16px 4px;}
+.stat+.stat{border-left:1px solid var(--sep);}
+.stat .num{font-size:22px;font-weight:700;letter-spacing:-.3px;background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.stat .lbl{font-size:11px;font-weight:500;color:var(--ink3);margin-top:3px;}
+
+/* DNA TAGS */
+.dna-section{margin:8px 0;}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;}
+.tag{font-size:12px;font-weight:500;padding:7px 14px;background:var(--card);border:1px solid var(--sep);border-radius:50px;color:var(--ink2);}
+
+/* PREMIUM CARD */
+.prem{background:var(--bg2);border-radius:var(--r20);border:1px solid var(--sep);padding:22px;margin:8px 0;position:relative;overflow:hidden;}
+.prem:before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gd),transparent);}
+.prem:after{content:'';position:absolute;top:-50px;right:-50px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(160,120,40,.1),transparent 70%);}
+.prem .pl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gd);position:relative;z-index:1;}
+.prem h3{font-size:22px;font-weight:700;letter-spacing:-.3px;margin:8px 0 14px;color:var(--ink);position:relative;z-index:1;}
+.prem ul{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:18px;position:relative;z-index:1;}
+.prem li{font-size:14px;font-weight:400;color:var(--ink2);display:flex;gap:10px;align-items:center;}
+.prem li svg{width:12px;height:12px;flex:none;color:var(--gd);}
+.prem .price{display:flex;align-items:baseline;gap:5px;margin-bottom:16px;position:relative;z-index:1;}
+.prem .price b{font-size:28px;font-weight:700;letter-spacing:-.4px;background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.prem .price span{font-size:13px;font-weight:400;color:var(--ink3);}
+
+/* SETTINGS LIST */
+.plist-card{background:var(--card);border-radius:var(--r14);border:1px solid var(--sep);overflow:hidden;margin:8px 0;}
+.prow{display:flex;align-items:center;gap:12px;padding:15px 16px;font-size:15px;font-weight:400;color:var(--ink);cursor:pointer;transition:.15s;}
+.prow:active{background:var(--card2);}
+.prow+.prow{border-top:1px solid var(--sep2);}
+.prow-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none;}
+.prow svg{width:17px;height:17px;color:var(--ink2);}
+.prow .chev{margin-left:auto;color:var(--ink3);font-size:17px;}
+
+/* ============ NAV ============ */
+.nav{position:absolute;bottom:0;left:0;right:0;height:88px;background:rgba(10,9,7,.97);backdrop-filter:blur(24px);border-top:1px solid var(--sep);display:flex;align-items:flex-start;padding:12px 0 0;z-index:50;}
+.nb{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;cursor:pointer;color:var(--ink3);transition:.18s;}
+.nb.on{color:var(--gd);}
+.nb svg{width:23px;height:23px;}
+
+.nb-plus{flex:none;width:60px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;margin-top:-20px;}
+.plus-circle{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g2));display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(160,120,40,.4);}
+.plus-circle svg{width:24px;height:24px;color:#080705;}
+
+
+/* TOAST */
+.toast{position:absolute;bottom:100px;left:50%;transform:translateX(-50%) translateY(14px);background:rgba(30,28,22,.95);backdrop-filter:blur(16px);border:1px solid var(--sep);color:var(--ink2);font-size:13px;font-weight:500;padding:12px 20px;border-radius:50px;opacity:0;pointer-events:none;transition:.3s;z-index:80;white-space:nowrap;max-width:88%;text-align:center;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<div class="phone">
+  <div class="notch"></div>
+  <div class="statusbar"><span>9:41</span><span>5G ▮▮</span></div>
+
+  <!-- LOGIN -->
+  <section class="screen active" id="login">
+    <div class="lglow"></div>
+    <div class="lbody">
+      <div class="lQ">Q</div>
+      <div class="lname">Querra</div>
+      <div class="ltag">Wear it before you buy it.</div>
+      <div class="lfields">
+        <input class="lfield" type="email" placeholder="Email">
+        <input class="lfield" type="password" placeholder="Password">
+      </div>
+      <button class="btn" onclick="goApp('feed-screen')">Sign In</button>
+
+      <!-- OR divider -->
+      <div style="display:flex;align-items:center;gap:12px;width:100%;margin:18px 0 0;">
+        <div style="flex:1;height:1px;background:rgba(255,255,255,.08);"></div>
+        <span style="font-size:12px;font-weight:500;color:var(--ink3);">or</span>
+        <div style="flex:1;height:1px;background:rgba(255,255,255,.08);"></div>
+      </div>
+
+      <!-- Google Button -->
+      <button class="btn-google" onclick="signInGoogle()">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continue with Google
+      </button>
+
+      <!-- Apple Button -->
+      <button class="btn-apple" onclick="toast('Apple Sign-In coming soon')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.7 9.05 7.42c1.29.07 2.18.74 2.94.8 1.12-.23 2.19-.91 3.39-.84 1.43.11 2.51.67 3.22 1.68-2.93 1.71-2.23 5.48.5 6.56-.56 1.52-1.31 3.02-2.05 4.66zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+        Continue with Apple
+      </button>
+      <div class="llinks">
+        <a onclick="toast('Şifre sıfırlama gönderildi')">Forgot Password?</a>
+        <a onclick="goApp('feed-screen')">Don't have an account? <b>Sign Up</b></a>
+      </div>
+    </div>
+    <div class="csp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.5 8.5L22 12l-8.5 1.5L12 22l-1.5-8.5L2 12l8.5-1.5z"/></svg></div>
+  </section>
+
+  <!-- FEED -->
+  <section class="screen" id="feed-screen">
+    <div class="topbar">
+      <div class="wm">Querra</div>
+      <div style="display:flex;gap:16px;">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      </div>
+    </div>
+    <div class="scroll"><div class="feed-inner" id="feed"></div></div>
+  </section>
+
+  <!-- STUDIO -->
+  <section class="screen" id="studio-screen">
+    <div class="stage">
+      <div class="shw"></div>
+      <div id="figHost" style="position:relative;z-index:1;height:100%;display:flex;align-items:flex-end;justify-content:center;"></div>
+    </div>
+    <div class="bsheet" id="bsheet">
+      <div class="bhandle" id="bhandle">
+        <div class="bbar"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 20px 0;">
+          <button onclick="randomLook()" style="width:36px;height:36px;border-radius:10px;background:var(--card);border:1px solid var(--sep);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.18s;flex:none;" title="Random look">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gd)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="4"/>
+              <circle cx="8" cy="8" r="1.2" fill="var(--gd)" stroke="none"/>
+              <circle cx="16" cy="8" r="1.2" fill="var(--gd)" stroke="none"/>
+              <circle cx="8" cy="16" r="1.2" fill="var(--gd)" stroke="none"/>
+              <circle cx="16" cy="16" r="1.2" fill="var(--gd)" stroke="none"/>
+              <circle cx="12" cy="12" r="1.2" fill="var(--gd)" stroke="none"/>
+            </svg>
+          </button>
+          <div style="font-size:13px;font-weight:600;color:var(--ink);letter-spacing:-.1px;font-family:'Inter',sans-serif;">Clothes</div>
+          <button style="font-size:13px;font-weight:500;color:var(--ink3);background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;padding:0;" onclick="resetLook()">Clear</button>
+        </div>
+      </div>
+      <div class="bcats" id="cats"></div>
+      <div class="prods" id="rack"></div>
+      <div class="sfoot">
+        <button class="btn-ghost" onclick="shareLook()">Share</button>
+        <button class="btn" onclick="saveLook()">Save Look</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAVED -->
+  <section class="screen" id="saved-screen">
+    <div class="topbar"><div class="t-largeTitle">Looks</div></div>
+    <div class="scroll"><div id="savedHost"></div></div>
+  </section>
+
+  <!-- CART -->
+  <section class="screen" id="cart-screen">
+    <div class="topbar">
+      <div class="t-largeTitle">Cart</div>
+      <div id="cartCount" class="t-footnote"></div>
+    </div>
+    <div class="scroll"><div id="cartBody"></div></div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="screen" id="profile-screen">
+    <div class="topbar"><div class="t-largeTitle">Profile</div></div>
+    <div class="scroll">
+      <div class="prof">
+        <div class="ptop">
+          <div class="pava" id="profAva">A</div>
+          <div class="pname" id="profName">Your Name</div>
+          <div class="phan" id="profHandle">@querra</div>
+        </div>
+        <div class="stats-card">
+          <div class="stat"><div class="num" id="stLooks">2</div><div class="lbl">Looks</div></div>
+          <div class="stat"><div class="num">1.4k</div><div class="lbl">Followers</div></div>
+          <div class="stat"><div class="num">312</div><div class="lbl">Following</div></div>
+        </div>
+        <div class="dna-section">
+          <div class="t-section" style="margin-bottom:10px;">Style DNA</div>
+          <div class="tags"><span class="tag">Quiet luxury</span><span class="tag">Minimal</span><span class="tag">Monochrome</span><span class="tag">Tailored</span></div>
+        </div>
+        <div class="prem">
+          <div class="pl">✦ Querra Premium</div>
+          <h3>The full atelier</h3>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Photoreal AI try-on in HD</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Unlimited saved looks</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Exclusive scenes &amp; backdrops</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Price-drop alerts · Ad-free</li>
+          </ul>
+          <div class="price"><b>$9.99</b><span>/ month · 7-day free trial</span></div>
+          <button class="btn" onclick="toast('Premium — ücretsiz deneme başlatılıyor ✦')">Start Free Trial</button>
+        </div>
+        <div class="t-section" style="margin:16px 0 8px;">Account</div>
+        <div class="plist-card">
+          <div class="prow" onclick="go('avatar-screen')">
+            <div class="prow-icon" style="background:rgba(200,162,75,.12);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gd)" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+            <span>Edit Twin Avatar</span><span class="chev">›</span>
+          </div>
+          <div class="prow" onclick="go('cart-screen')">
+            <div class="prow-icon" style="background:rgba(100,180,255,.1);"><svg viewBox="0 0 24 24" fill="none" stroke="#60A0E8" stroke-width="1.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>
+            <span>Orders &amp; Wishlist</span><span class="chev">›</span>
+          </div>
+          <div class="prow" onclick="doSignOut()" style="color:#FF453A;">
+            <div class="prow-icon" style="background:rgba(255,69,58,.1);"><svg viewBox="0 0 24 24" fill="none" stroke="#FF453A" stroke-width="1.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
+            <span>Sign Out</span><span class="chev" style="color:#FF453A;">›</span>
+          </div>
+          <div class="prow" onclick="toast('Bildirim ayarları')">
+            <div class="prow-icon" style="background:rgba(255,150,80,.1);"><svg viewBox="0 0 24 24" fill="none" stroke="#E8884A" stroke-width="1.5"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+            <span>Notifications</span><span class="chev">›</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AVATAR EDITOR SCREEN -->
+  <section class="screen" id="avatar-screen">
+    <div class="topbar">
+      <button onclick="go('profile-screen')" style="background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--gd);font-family:'Inter',sans-serif;font-size:15px;font-weight:500;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        Back
+      </button>
+      <div style="font-size:15px;font-weight:600;color:var(--ink);">Your Twin</div>
+      <div style="width:60px;"></div>
+    </div>
+    <div class="scroll">
+      <div style="display:flex;flex-direction:column;align-items:center;padding:20px 24px 40px;gap:0;">
+
+        <!-- AVATAR PREVIEW -->
+        <div style="width:220px;height:320px;position:relative;display:flex;align-items:flex-end;justify-content:center;border-radius:24px;overflow:hidden;background:linear-gradient(170deg,#18160C,#0D0C08);border:1px solid var(--sep);margin-bottom:28px;">
+          <div style="position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);width:160px;height:60px;background:radial-gradient(ellipse,rgba(140,100,30,.2),transparent 65%);"></div>
+          <div id="avatarPreview" style="position:relative;z-index:1;height:100%;display:flex;align-items:flex-end;justify-content:center;"></div>
+        </div>
+
+        <!-- STATUS -->
+        <div id="avStatus" style="font-size:14px;font-weight:400;color:var(--ink2);text-align:center;margin-bottom:24px;min-height:20px;line-height:1.5;"></div>
+
+        <!-- UPLOAD BUTTON -->
+        <button class="btn" onclick="document.getElementById('selfieInput').click()" id="uploadBtn" style="max-width:320px;">
+          📸 &nbsp; Upload Selfie
+        </button>
+        <input type="file" id="selfieInput" accept="image/*" capture="user" style="display:none;" onchange="handleSelfie(this)">
+
+        <div style="margin-top:14px;font-size:12px;font-weight:400;color:var(--ink3);text-align:center;line-height:1.6;max-width:260px;">
+          AI analyzes your photo and updates your twin's skin tone &amp; hair color to match you.
+        </div>
+
+        <!-- LOADING SPINNER (hidden by default) -->
+        <div id="avLoader" style="display:none;flex-direction:column;align-items:center;gap:14px;margin-top:8px;">
+          <div style="width:36px;height:36px;border:2px solid var(--sep);border-top-color:var(--gd);border-radius:50%;animation:spin .8s linear infinite;"></div>
+          <div style="font-size:13px;font-weight:500;color:var(--ink2);" id="avLoaderText">Analyzing your photo...</div>
+        </div>
+
+        <!-- COLOR PREVIEW (hidden by default) -->
+        <div id="avColors" style="display:none;align-items:center;gap:16px;margin-top:20px;padding:16px 20px;background:var(--card);border-radius:var(--r14);border:1px solid var(--sep);width:100%;max-width:320px;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+            <div id="prevSkin" style="width:40px;height:40px;border-radius:50%;border:2px solid var(--sep);"></div>
+            <div style="font-size:11px;font-weight:500;color:var(--ink3);">Skin</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+            <div id="prevHair" style="width:40px;height:40px;border-radius:50%;border:2px solid var(--sep);"></div>
+            <div style="font-size:11px;font-weight:500;color:var(--ink3);">Hair</div>
+          </div>
+          <div style="flex:1;font-size:13px;font-weight:400;color:var(--ink2);line-height:1.5;">Your twin has been updated to look like you ✦</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <style>
+  @keyframes spin{to{transform:rotate(360deg);}}
+  </style>
+
+  <!-- NAV -->
+  <nav class="nav" id="nav" style="display:none;">
+    <button class="nb on" data-t="feed-screen" onclick="go('feed-screen')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21V12h6v9"/></svg>
+    </button>
+    <button class="nb" data-t="saved-screen" onclick="go('saved-screen')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+    </button>
+    <div class="nb-plus" onclick="go('studio-screen')">
+      <div class="plus-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+      
+    </div>
+    <button class="nb" data-t="cart-screen" onclick="go('cart-screen')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    </button>
+    <button class="nb" data-t="profile-screen" onclick="go('profile-screen')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+    </button>
+  </nav>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* AVATAR */
+var SK='#D8C4AE',HR='#18140F';
+function base(){return '<path d="M120 38C95 38 87 60 87 84 87 108 93 120 95 144L99 162 141 162 145 144C147 120 153 108 153 84 153 60 145 38 120 38Z" fill="'+HR+'"/><rect x="97" y="298" width="20" height="196" rx="3" fill="'+SK+'"/><rect x="123" y="298" width="20" height="196" rx="3" fill="'+SK+'"/><path d="M93 498L87 512 115 512 115 498Z" fill="'+SK+'"/><path d="M127 498L127 512 153 512 147 498Z" fill="'+SK+'"/><rect x="79" y="132" width="15" height="116" rx="7" fill="'+SK+'"/><rect x="146" y="132" width="15" height="116" rx="7" fill="'+SK+'"/><path d="M93 128C102 121 138 121 147 128L145 248 142 300 98 300 95 248Z" fill="'+SK+'"/><rect x="112" y="108" width="16" height="24" rx="3" fill="'+SK+'"/><ellipse cx="120" cy="74" rx="26" ry="32" fill="'+SK+'"/><path d="M94 62C96 42 144 42 146 62C143 50 136 44 120 44 104 44 97 50 94 62Z" fill="'+HR+'"/>';}
+function gT(c){return '<path d="M91 128C101 120 139 120 149 128L147 210 93 210Z" fill="'+c+'"/><rect x="79" y="130" width="15" height="80" rx="7" fill="'+c+'"/><rect x="146" y="130" width="15" height="80" rx="7" fill="'+c+'"/>';}
+function gB(c,k){if(k==='skirt')return '<path d="M95 208L145 208 160 345 80 345Z" fill="'+c+'"/>';return '<rect x="97" y="205" width="20" height="185" rx="3" fill="'+c+'"/><rect x="123" y="205" width="20" height="185" rx="3" fill="'+c+'"/><rect x="93" y="200" width="54" height="13" rx="2" fill="'+c+'"/>';}
+function gD(c){return '<path d="M91 128C101 120 139 120 149 128L147 202 160 355 165 424 75 424 80 355 93 202Z" fill="'+c+'"/><rect x="107" y="109" width="8" height="24" rx="3" fill="'+c+'"/><rect x="125" y="109" width="8" height="24" rx="3" fill="'+c+'"/>';}
+function gO(c,k){var h=k==='blazer'?235:398;return '<path d="M83 126C100 118 140 118 157 126L154 200 160 '+h+' 138 '+h+' 135 202 125 148 115 148 105 202 102 '+h+' 80 '+h+' 86 200Z" fill="'+c+'"/><rect x="66" y="128" width="17" height="144" rx="8" fill="'+c+'"/><rect x="157" y="128" width="17" height="144" rx="8" fill="'+c+'"/>';}
+function gSh(c){return '<path d="M87 500C94 495 108 496 115 500L115 508C107 512 90 512 87 508Z" fill="'+c+'"/><path d="M108 507L113 518 108 518 101 508Z" fill="'+c+'"/><path d="M153 500C146 495 132 496 125 500L125 508C133 512 150 512 153 508Z" fill="'+c+'"/><path d="M132 507L127 518 132 518 139 508Z" fill="'+c+'"/>';}
+function gJw(c){return '<path d="M108 116C113 132 127 132 132 116" stroke="'+c+'" stroke-width="2" fill="none"/><circle cx="120" cy="131" r="3" fill="'+c+'"/>';}
+function gBg(c){return '<rect x="150" y="252" width="60" height="64" rx="4" fill="'+c+'"/><path d="M158 252C158 238 172 238 172 252" stroke="'+c+'" stroke-width="2.2" fill="none"/>';}
+function avSVG(o){var s=base();if(o.dress)s+=gD(o.dress.color);else{if(o.bottom)s+=gB(o.bottom.color,o.bottom.kind||'trousers');if(o.top)s+=gT(o.top.color);}if(o.shoes)s+=gSh(o.shoes.color);if(o.outerwear)s+=gO(o.outerwear.color,o.outerwear.kind||'coat');if(o.jewelry)s+=gJw(o.jewelry.color);if(o.bag)s+=gBg(o.bag.color);return '<svg viewBox="0 0 240 540" xmlns="http://www.w3.org/2000/svg" style="height:100%;max-height:340px;display:block;">'+s+'</svg>';}
+
+/* FLATLAY */
+function flatlay(ids){
+  var pieces=ids.map(function(id){return pid(id);}).filter(Boolean);
+  var slots={};pieces.forEach(function(p){slots[p.slot]=p;});
+  var sh='box-shadow:0 8px 28px rgba(0,0,0,.7)';
+  var cx='left:50%;transform:translateX(-50%)';
+  var out='<div style="position:relative;width:100%;height:340px;background:linear-gradient(170deg,#14120A,#0D0C08);">';
+  out+='<div style="position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);width:200px;height:60px;background:radial-gradient(ellipse,rgba(140,100,30,.2),transparent 65%);pointer-events:none;"></div>';
+  if(slots.dress)out+='<div style="position:absolute;'+cx+';top:44px;width:70px;height:238px;border-radius:8px;background:'+slots.dress.color+';'+sh+'"></div>';
+  else{if(slots.top)out+='<div style="position:absolute;'+cx+';top:44px;width:78px;height:112px;border-radius:8px;background:'+slots.top.color+';'+sh+'"></div>';
+  if(slots.bottom){var c=slots.bottom.color;if(slots.bottom.kind==='skirt'){out+='<div style="position:absolute;'+cx+';top:154px;width:90px;height:130px;border-radius:4px 4px 12px 12px;clip-path:polygon(6% 0,94% 0,100% 100%,0 100%);background:'+c+';'+sh+'"></div>';}else{out+='<div style="position:absolute;left:calc(50% - 26px);top:156px;width:24px;height:140px;border-radius:4px;background:'+c+';'+sh+'"></div>';out+='<div style="position:absolute;left:calc(50% + 2px);top:156px;width:24px;height:140px;border-radius:4px;background:'+c+';'+sh+'"></div>';}}}
+  if(slots.outerwear){var oh=slots.outerwear.kind==='blazer'?138:208;out+='<div style="position:absolute;'+cx+';top:36px;width:98px;height:'+oh+'px;border-radius:10px;background:'+slots.outerwear.color+';'+sh+';opacity:.88"></div>';}
+  if(slots.shoes){var c=slots.shoes.color;out+='<div style="position:absolute;left:calc(50% - 76px);bottom:34px;width:54px;height:22px;border-radius:6px;background:'+c+';'+sh+'"></div>';out+='<div style="position:absolute;left:calc(50% + 22px);bottom:34px;width:54px;height:22px;border-radius:6px;background:'+c+';'+sh+'"></div>';}
+  if(slots.bag){var c=slots.bag.color;out+='<div style="position:absolute;right:30px;top:130px;width:62px;height:68px;border-radius:10px;background:'+c+';'+sh+'"></div>';out+='<div style="position:absolute;right:48px;top:112px;width:24px;height:24px;border-radius:50% 50% 0 0;border:2.5px solid '+c+';border-bottom:none"></div>';}
+  if(slots.jewelry)out+='<div style="position:absolute;'+cx+';top:16px;width:36px;height:4px;border-radius:2px;background:'+slots.jewelry.color+'"></div>';
+  var brands=pieces.map(function(p){return p.brand.toUpperCase();}).join(' · ');
+  var total=ids.reduce(function(a,id){var p=pid(id);return p?a+parseInt(p.price.replace(/[^0-9]/g,''),10):a;},0);
+  out+='<div style="position:absolute;top:12px;right:14px;font-family:Inter,sans-serif;font-size:12px;font-weight:600;color:rgba(200,162,75,.6);background:rgba(10,9,7,.75);padding:5px 10px;border-radius:50px;border:1px solid rgba(200,162,75,.15);">$'+total.toLocaleString()+'</div>';
+  out+='<div style="position:absolute;bottom:14px;left:20px;right:20px;font-family:Inter,sans-serif;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:rgba(200,162,75,.45);line-height:2;">'+brands+'</div>';
+  return out+'</div>';
+}
+
+/* CATALOG */
+var CAT=[
+  {id:1,brand:'The Row',url:'https://www.farfetch.com/shopping/women/the-row/items.aspx',name:'Silk Slip Dress',price:'$1,890',cat:'Dresses',slot:'dress',color:'#1C1916'},
+  {id:2,brand:'Khaite',url:'https://www.farfetch.com/shopping/women/khaite/items.aspx',name:'Knit Midi Dress',price:'$1,200',cat:'Dresses',slot:'dress',color:'#D0C4AE'},
+  {id:3,brand:'Saint Laurent',url:'https://www.farfetch.com/shopping/women/saint-laurent/items.aspx',name:'Velvet Gown',price:'$3,400',cat:'Dresses',slot:'dress',color:'#111010'},
+  {id:4,brand:'Totême',url:'https://www.farfetch.com/shopping/women/toteme/items.aspx',name:'Silk Blouse',price:'$590',cat:'Tops',slot:'top',color:'#CEBFA2'},
+  {id:5,brand:'Prada',url:'https://www.farfetch.com/shopping/women/prada-3/items.aspx',name:'Cashmere Knit',price:'$1,450',cat:'Tops',slot:'top',color:'#181512'},
+  {id:6,brand:'Khaite',url:'https://www.farfetch.com/shopping/women/khaite/items.aspx',name:'Ribbed Top',price:'$480',cat:'Tops',slot:'top',color:'#E4DDD0'},
+  {id:7,brand:'The Row',url:'https://www.farfetch.com/shopping/women/the-row/items.aspx',name:'Wool Trousers',price:'$990',cat:'Bottoms',slot:'bottom',kind:'trousers',color:'#1C1916'},
+  {id:8,brand:'Totême',url:'https://www.farfetch.com/shopping/women/toteme/items.aspx',name:'Tailored Pants',price:'$620',cat:'Bottoms',slot:'bottom',kind:'trousers',color:'#9E7848'},
+  {id:9,brand:'Khaite',url:'https://www.farfetch.com/shopping/women/khaite/items.aspx',name:'Pleated Skirt',price:'$1,100',cat:'Bottoms',slot:'bottom',kind:'skirt',color:'#1C1916'},
+  {id:10,brand:'Max Mara',url:'https://www.farfetch.com/shopping/women/max-mara/items.aspx',name:'Camel Coat',price:'$2,990',cat:'Outerwear',slot:'outerwear',kind:'coat',color:'#A67A3A'},
+  {id:11,brand:'The Row',url:'https://www.farfetch.com/shopping/women/the-row/items.aspx',name:'Wool Blazer',price:'$1,790',cat:'Outerwear',slot:'outerwear',kind:'blazer',color:'#141210'},
+  {id:12,brand:'Totême',url:'https://www.farfetch.com/shopping/women/toteme/items.aspx',name:'Cotton Trench',price:'$1,090',cat:'Outerwear',slot:'outerwear',kind:'coat',color:'#B09878'},
+  {id:13,brand:'Manolo Blahnik',url:'https://www.farfetch.com/shopping/women/manolo-blahnik/items.aspx',name:'BB Pumps',price:'$745',cat:'Shoes',slot:'shoes',color:'#121010'},
+  {id:14,brand:'The Row',url:'https://www.farfetch.com/shopping/women/the-row/items.aspx',name:'Leather Mules',price:'$890',cat:'Shoes',slot:'shoes',color:'#8C6038'},
+  {id:15,brand:'Bottega Veneta',url:'https://www.farfetch.com/shopping/women/bottega-veneta/items.aspx',name:'Stretch Heels',price:'$1,150',cat:'Shoes',slot:'shoes',color:'#121010'},
+  {id:16,brand:'Bottega Veneta',url:'https://www.farfetch.com/shopping/women/bottega-veneta/items.aspx',name:'Jodie',price:'$3,600',cat:'Bags',slot:'bag',color:'#141210'},
+  {id:17,brand:'Hermès',url:'https://www.hermes.com/us/en/category/women/bags-and-small-leather-goods/',name:'Birkin 30',price:'$12,000',cat:'Bags',slot:'bag',color:'#8C6030'},
+  {id:18,brand:'The Row',url:'https://www.farfetch.com/shopping/women/the-row/items.aspx',name:'Margaux',price:'$5,900',cat:'Bags',slot:'bag',color:'#50382A'},
+  {id:19,brand:'Cartier',url:'https://www.cartier.com/en-us/jewelry/bracelets.html',name:'Love Bracelet',price:'$7,350',cat:'Jewelry',slot:'jewelry',color:'#C8A24B'},
+  {id:20,brand:'Tiffany & Co.',url:'https://www.tiffany.com/jewelry/necklaces-pendants/',name:'Pendant',price:'$2,100',cat:'Jewelry',slot:'jewelry',color:'#B8B8B8'},
+  {id:21,brand:'Van Cleef',url:'https://www.vancleefarpels.com/us/en/collections/jewelry/earrings.html',name:'Earrings',price:'$4,500',cat:'Jewelry',slot:'jewelry',color:'#C8A24B'}
+];
+var CATS=['Dresses','Tops','Bottoms','Outerwear','Shoes','Bags','Jewelry'];
+function pid(id){return CAT.find(function(p){return p.id===id;});}
+var LOOK={dress:null,top:null,bottom:null,outerwear:null,shoes:null,bag:null,jewelry:null};
+var aCat='Dresses';
+var SAVED=[{ids:[2,10,14,18],cap:'Camel season'},{ids:[5,9,15,19],cap:'Office hours'}];
+var CART=[];
+var FEED=[
+  {user:'noir.edit',ago:'2h',cap:'All black, always.',likes:'1,284',ids:[3,13,16,21]},
+  {user:'amelia.lux',ago:'5h',cap:'Quiet luxury.',likes:'982',ids:[4,8,14,17]},
+  {user:'sofia.style',ago:'1d',cap:'Wrapped in camel.',likes:'2,431',ids:[2,10,14,18]},
+  {user:'grace.muse',ago:'1d',cap:'Tailored to the last detail.',likes:'1,617',ids:[5,9,15,19]}
+];
+function lfi(ids){var o={dress:null,top:null,bottom:null,outerwear:null,shoes:null,bag:null,jewelry:null};ids.forEach(function(id){var p=pid(id);if(p)o[p.slot]=p;});return o;}
+
+/* BOTTOM SHEET */
+var _bs=(function(){
+  var el,isOpen=false,CLOSED=430,active=false,startY=0,startPos=0;
+  function py(e){return e.touches?e.touches[0].clientY:e.clientY;}
+  function onStart(e){active=true;startY=py(e);startPos=isOpen?0:CLOSED;el.style.transition='none';}
+  function onMove(e){if(!active)return;var dy=py(e)-startY;var ny=Math.max(0,Math.min(CLOSED,startPos+dy));el.style.transform='translateY('+ny+'px)';if(e.cancelable)e.preventDefault();}
+  function onEnd(e){if(!active)return;active=false;var ey=e.changedTouches?e.changedTouches[0].clientY:e.clientY;var dy=ey-startY;el.style.transition='transform .32s cubic-bezier(.4,0,.2,1)';if(!isOpen&&dy<-30)set(true);else if(isOpen&&dy>50)set(false);else set(isOpen);}
+  function set(open){if(!el)return;el.style.transition='transform .32s cubic-bezier(.4,0,.2,1)';isOpen=open;el.style.transform='translateY('+(open?0:CLOSED)+'px)';}
+  function init(){
+    el=document.getElementById('bsheet');var h=document.getElementById('bhandle');if(!el||!h)return;set(false);
+    h.addEventListener('touchstart',onStart,{passive:true});
+    h.addEventListener('touchmove',onMove,{passive:false});
+    h.addEventListener('touchend',onEnd,{passive:true});
+    h.addEventListener('mousedown',onStart);
+    document.addEventListener('mousemove',function(e){if(active)onMove(e);});
+    document.addEventListener('mouseup',function(e){if(active)onEnd(e);});
+  }
+  return{init:init};
+})();
+
+/* NAV */
+function go(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nb[data-t]').forEach(function(b){b.classList.toggle('on',b.dataset.t===id);});
+  document.querySelectorAll('.scroll').forEach(function(s){s.scrollTop=0;});
+  if(id==='saved-screen')renderSaved();
+  if(id==='cart-screen')renderCart();
+  if(id==='avatar-screen')renderAvatarPreview();
+}
+function goApp(id){document.getElementById('nav').style.display='flex';go(id);}
+
+/* STUDIO */
+function renderFig(){document.getElementById('figHost').innerHTML=avSVG(LOOK);}
+function renderCats(){document.getElementById('cats').innerHTML=CATS.map(function(c){return '<div class="cat'+(c===aCat?' on':'')+'" onclick="setCat(\''+c+'\')">'+c+'</div>';}).join('');}
+function setCat(c){aCat=c;renderCats();renderRack();}
+function renderRack(){
+  document.getElementById('rack').innerHTML=CAT.filter(function(p){return p.cat===aCat;}).map(function(p){
+    var on=LOOK[p.slot]&&LOOK[p.slot].id===p.id;
+    return '<div class="ritem'+(on?' on':'')+'" onclick="wear('+p.id+')">'
+      +'<div class="rthumb"><div style="width:46px;height:46px;border-radius:50%;background:'+p.color+';box-shadow:0 3px 10px rgba(0,0,0,.5)"></div></div>'
+      +'<div class="rbrand">'+p.brand+'</div><div class="rname">'+p.name+'</div><div class="rprice">'+p.price+'</div></div>';
+  }).join('');
+}
+function wear(id){var p=pid(id);if(LOOK[p.slot]&&LOOK[p.slot].id===id){LOOK[p.slot]=null;}else{LOOK[p.slot]=p;if(p.slot==='dress'){LOOK.top=null;LOOK.bottom=null;}if(p.slot==='top'||p.slot==='bottom'){LOOK.dress=null;}}renderFig();renderRack();}
+function randomLook(){
+  var tops=CAT.filter(function(p){return p.slot==='top';});
+  var bottoms=CAT.filter(function(p){return p.slot==='bottom';});
+  var shoes=CAT.filter(function(p){return p.slot==='shoes';});
+  LOOK.dress=null;LOOK.outerwear=null;LOOK.bag=null;LOOK.jewelry=null;
+  LOOK.top=tops[Math.floor(Math.random()*tops.length)];
+  LOOK.bottom=bottoms[Math.floor(Math.random()*bottoms.length)];
+  LOOK.shoes=shoes[Math.floor(Math.random()*shoes.length)];
+  renderFig();renderRack();toast('New look ✦');
+}
+function resetLook(){LOOK={dress:null,top:null,bottom:null,outerwear:null,shoes:null,bag:null,jewelry:null};renderFig();renderRack();}
+function shareLook(){toast('Share: Instagram · WhatsApp · Link');}
+function saveLook(){var ids=[];['dress','top','bottom','outerwear','shoes','bag','jewelry'].forEach(function(k){if(LOOK[k])ids.push(LOOK[k].id);});if(!ids.length){toast('Select some items first');return;}SAVED.unshift({ids:ids,cap:'My look'});document.getElementById('stLooks').textContent=SAVED.length;saveToCloud();toast('Look saved ✦');}
+
+/* FEED */
+function renderFeed(){
+  document.getElementById('feed').innerHTML=FEED.map(function(p,i){
+    return '<div class="post">'
+      +'<div class="phead"><div class="ava">'+p.user.charAt(0).toUpperCase()+'</div>'
+      +'<div><div class="un">@'+p.user+'</div><div class="agoT">'+p.ago+'</div></div>'
+      +'<button class="fbt" onclick="event.stopPropagation();this.classList.toggle(\'on\');this.textContent=this.classList.contains(\'on\')?\'Following\':\'Follow\'">Follow</button></div>'
+      +'<div class="lc" style="">'+flatlay(p.ids)+'</div>'
+      +'<div class="pbot"><div class="pcap">'+p.cap+'</div>'
+      +'<div class="acts">'
+        +'<div class="act" onclick="tlk(this,\''+p.likes+'\')" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-4.7-9.5-9C1 9 2.5 5.5 6 5.5c2 0 3.2 1.2 4 2.3.8-1.1 2-2.3 4-2.3 3.5 0 5 3.5 3.5 6.5C19 16.3 12 21 12 21z"/></svg><span>'+p.likes+'</span></div>'
+        +'<div class="shp" onclick="addCart('+JSON.stringify(p.ids)+')">Shop</div>'
+      +'</div></div></div>';
+  }).join('');
+}
+function tlk(el,b){el.classList.toggle('liked');var s=el.querySelector('span');if(el.classList.contains('liked')){el.dataset.b=b;s.textContent=(parseInt(b.replace(/,/g,''),10)+1).toLocaleString();}else s.textContent=el.dataset.b||b;}
+function addCart(ids){ids.forEach(function(id){if(!CART.find(function(c){return c.id===id;})){var p=pid(id);if(p)CART.push(p);}});document.getElementById('cartCount').textContent=CART.length+' items';toast('Added to cart ✦');}
+function shopNow(url,brand){window.open(url,'_blank');toast('Opening '+brand+' ↗');}
+
+/* SAVED */
+function renderSaved(){
+  var h=document.getElementById('savedHost');
+  if(!SAVED.length){h.innerHTML='<div class="empty-s"><div class="ei">🎭</div><div class="em-t">No looks yet</div><div class="em-s">Go to Studio, dress your twin,<br>and save to start your collection.</div></div>';return;}
+  h.innerHTML='<div class="saved-list">'+SAVED.map(function(sv){
+    var o=lfi(sv.ids);
+    return '<div class="sc" onclick="toast(\'Opening look\')">'+avSVG(o).replace('style="height:100%;max-height:340px;display:block;"','style="width:100%;height:240px;"')+'<div class="scap">'+sv.cap+'</div></div>';
+  }).join('')+'</div>';
+}
+
+/* CART */
+function renderCart(){
+  var h=document.getElementById('cartBody');
+  document.getElementById('cartCount').textContent=CART.length?CART.length+' items':'';
+  if(!CART.length){h.innerHTML='<div class="empty-cart"><div class="ei">🛍️</div><div class="em-t">Your cart is empty</div><div class="em-s">Tap "Shop" on any look<br>to add items here.</div></div>';return;}
+  var total=CART.reduce(function(a,p){return a+parseInt(p.price.replace(/[^0-9]/g,''),10);},0);
+  h.innerHTML='<div class="cart-section"><div class="cart-card">'
+    +CART.map(function(p,i){return '<div class="cart-item"><div class="ci-swatch" style="background:'+p.color+'"></div><div class="ci-info"><div class="ci-brand">'+p.brand+'</div><div class="ci-name">'+p.name+'</div><div class="ci-price">'+p.price+'</div></div><button class="ci-del" onclick="CART.splice('+i+',1);renderCart()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>';}).join('')
+    +'</div><div class="cart-total-card"><div class="cart-total-row"><span class="ct-lbl">Total</span><span class="ct-val">$'+total.toLocaleString()+'</span></div><button class="btn" onclick="toast(\'Opening partner stores... ✦\')">Shop All</button></div></div>';
+}
+
+/* AVATAR EDITOR + API */
+function renderAvatarPreview(){
+  var el=document.getElementById('avatarPreview');
+  if(!el)return;
+  el.innerHTML=avSVG(LOOK).replace('style="height:100%;max-height:340px;display:block;"','style="height:100%;max-height:280px;display:block;"');
+}
+function handleSelfie(input){
+  if(!input.files||!input.files[0])return;
+  var file=input.files[0];
+  var reader=new FileReader();
+  reader.onload=function(e){ analyzeAvatar(e.target.result.split(',')[1], file.type||'image/jpeg'); };
+  reader.readAsDataURL(file);
+}
+async function analyzeAvatar(base64,mediaType){
+  document.getElementById('uploadBtn').style.display='none';
+  document.getElementById('avColors').style.display='none';
+  document.getElementById('avLoader').style.display='flex';
+  document.getElementById('avStatus').textContent='';
+  try{
+    var res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514', max_tokens:100,
+        messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:mediaType,data:base64}},
+          {type:'text',text:'Analyze this photo. Return ONLY valid JSON, no markdown, no extra text:\n{"skinColor":"#hex","hairColor":"#hex"}\nBe accurate to their actual skin tone and hair color.'}
+        ]}]
+      })
+    });
+    var data=await res.json();
+    var raw=data.content[0].text.trim().replace(/```json|```/g,'').trim();
+    var result=JSON.parse(raw);
+    SK=result.skinColor||SK;
+    HR=result.hairColor||HR;
+    renderFig();
+    renderAvatarPreview();
+    saveToCloud();
+    document.getElementById('prevSkin').style.background=SK;
+    document.getElementById('prevHair').style.background=HR;
+    document.getElementById('avColors').style.display='flex';
+    document.getElementById('avStatus').innerHTML='<span style="color:var(--gd)">✦ Your twin is ready!</span>';
+    document.getElementById('avLoader').style.display='none';
+    document.getElementById('uploadBtn').style.display='block';
+    document.getElementById('uploadBtn').textContent='📸  Update Selfie';
+  }catch(err){
+    document.getElementById('avLoader').style.display='none';
+    document.getElementById('uploadBtn').style.display='block';
+    document.getElementById('avStatus').textContent='Something went wrong. Please try again.';
+  }
+}
+
+/* TOAST */
+var TT;
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(TT);TT=setTimeout(function(){t.classList.remove('show');},2400);}
+
+/* ====== FIREBASE ====== */
+var firebaseConfig={
+  apiKey:"AIzaSyBpScjL3zWXgW6jVTU9i23R8AhGUoNy870",
+  authDomain:"querra-b31b4.firebaseapp.com",
+  projectId:"querra-b31b4",
+  storageBucket:"querra-b31b4.firebasestorage.app",
+  messagingSenderId:"435490355059",
+  appId:"1:435490355059:web:d75d8a87b92822a694f706"
+};
+firebase.initializeApp(firebaseConfig);
+var auth=firebase.auth();
+var db=firebase.firestore();
+var currentUser=null;
+
+/* AUTH STATE */
+auth.onAuthStateChanged(function(user){
+  currentUser=user;
+  if(user){
+    loadUserData(user.uid);
+    updateProfileUI(user);
+    if(document.getElementById('login').classList.contains('active')){
+      document.getElementById('nav').style.display='flex';
+      go('feed-screen');
+    }
+  }
+});
+
+/* GOOGLE SIGN IN */
+function signInGoogle(){
+  var provider=new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider)
+    .then(function(result){
+      document.getElementById('nav').style.display='flex';
+      go('feed-screen');
+      toast('Hoş geldin '+result.user.displayName.split(' ')[0]+' ✦');
+    })
+    .catch(function(err){
+      if(err.code==='auth/popup-blocked'||err.code==='auth/unauthorized-domain'){
+        toast('Lütfen dosyayı Netlify\'e yükle ve oradan aç');
+      } else {
+        toast('Giriş başarısız: '+err.message);
+      }
+    });
+}
+
+/* SIGN OUT */
+function doSignOut(){
+  auth.signOut().then(function(){
+    currentUser=null;
+    SAVED=[]; CART=[];
+    SK='#D8C4AE'; HR='#18140F';
+    renderFig();
+    document.getElementById('nav').style.display='none';
+    document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+    document.getElementById('login').classList.add('active');
+    toast('Çıkış yapıldı');
+  });
+}
+
+/* UPDATE PROFILE UI */
+function updateProfileUI(user){
+  var nameEl=document.getElementById('profName');
+  var handleEl=document.getElementById('profHandle');
+  var avaEl=document.getElementById('profAva');
+  if(nameEl)nameEl.textContent=user.displayName||'Your Name';
+  if(handleEl)handleEl.textContent='@'+(user.email?user.email.split('@')[0]:'user');
+  if(avaEl&&user.photoURL){
+    avaEl.innerHTML='<img src="'+user.photoURL+'" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">';
+    avaEl.style.padding='0';
+  }
+}
+
+/* SAVE TO FIRESTORE */
+function saveToCloud(){
+  if(!currentUser)return;
+  db.collection('users').doc(currentUser.uid).set({
+    skinColor:SK, hairColor:HR,
+    savedLooks:SAVED,
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  },{merge:true}).catch(function(e){console.log('Save error:',e);});
+}
+
+/* LOAD FROM FIRESTORE */
+function loadUserData(uid){
+  db.collection('users').doc(uid).get().then(function(doc){
+    if(doc.exists){
+      var d=doc.data();
+      if(d.skinColor)SK=d.skinColor;
+      if(d.hairColor)HR=d.hairColor;
+      if(d.savedLooks&&d.savedLooks.length)SAVED=d.savedLooks;
+      renderFig();renderSaved();renderAvatarPreview();
+      var el=document.getElementById('stLooks');
+      if(el)el.textContent=SAVED.length;
+    }
+  }).catch(function(e){console.log('Load error:',e);});
+}
+
+/* INIT */
+renderFig();renderCats();renderRack();renderFeed();renderSaved();
+_bs.init();
+</script>
+</body>
+</html>
